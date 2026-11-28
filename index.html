@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v40 installable app (service worker + Install button) + stop-reply button + background reply notifications 2026-11-28 | v39 message actions: replay-voice button on replies, retry failed sends, long-press copy 2026-11-28 | v38 photo attach + Gemini vision answers + Whisper voice fallback (backend v39: vision+stt fns, HF brain removed) 2026-11-28 | v37 chat history persists across reloads (localStorage, last 40) + more smart chips (quiz/news/story) + "open youtube" style voice/typed commands open apps locally 2026-11-28 | v36 voice input mic (Web Speech ta-IN, tap-to-talk, auto-send) + gate token persists in localStorage + 45s API timeout with retry + TTS markdown cleanup + null-text guards 2026-11-28 | v35 laptop-link (LAP button + ll_submit/ll_result polling) | v34 talking avatar: chibi-spidey + spider-ball app icons (favicon/apple-touch/manifest) photoreal human hologram, mouth crossfade driven by live audio amplitude, blink, breathing sway 2026-11-11 | v33 STARK HUD redesign --><html lang="en"><head><script>try{var _t=localStorage.getItem("jarvis_theme");if(!/^(jarvis|aurora|frost|orchid|candy)$/.test(_t||""))_t="jarvis";document.documentElement.setAttribute("data-theme",_t)}catch(e){document.documentElement.setAttribute("data-theme","jarvis")}</script><script>
+<!DOCTYPE html><!-- v42 instant free-API commands (weather/joke/meme/dog/cat, no keys) + fun chips 2026-11-28 | v41 cloud history sync across devices (Apps Script backend, passcode-gated) 2026-11-28 | v40 installable app (service worker + Install button) + stop-reply button + background reply notifications 2026-11-28 | v39 message actions: replay-voice button on replies, retry failed sends, long-press copy 2026-11-28 | v38 photo attach + Gemini vision answers + Whisper voice fallback (backend v39: vision+stt fns, HF brain removed) 2026-11-28 | v37 chat history persists across reloads (localStorage, last 40) + more smart chips (quiz/news/story) + "open youtube" style voice/typed commands open apps locally 2026-11-28 | v36 voice input mic (Web Speech ta-IN, tap-to-talk, auto-send) + gate token persists in localStorage + 45s API timeout with retry + TTS markdown cleanup + null-text guards 2026-11-28 | v35 laptop-link (LAP button + ll_submit/ll_result polling) | v34 talking avatar: chibi-spidey + spider-ball app icons (favicon/apple-touch/manifest) photoreal human hologram, mouth crossfade driven by live audio amplitude, blink, breathing sway 2026-11-11 | v33 STARK HUD redesign --><html lang="en"><head><script>try{var _t=localStorage.getItem("jarvis_theme");if(!/^(jarvis|aurora|frost|orchid|candy)$/.test(_t||""))_t="jarvis";document.documentElement.setAttribute("data-theme",_t)}catch(e){document.documentElement.setAttribute("data-theme","jarvis")}</script><script>
 (function(){var API="https://script.google.com/macros/s/AKfycbxt0WzAqyHe7Cy0mjeUHwwz73qVzW_zjBJOSBSuqLbyhqkDc3rFM1_6SsICcvBIHRFG/exec";
 function mk(s,f){return new Proxy({},{get:function(t,n){
 if(n==='withSuccessHandler')return function(h){return mk(h,f)};
@@ -418,10 +418,20 @@ function md(t){t=esc(t);var tk=String.fromCharCode(96),re=new RegExp(tk+tk+tk+'[
  t=t.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');return t}
 function reveal(el){try{var tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return n.parentNode.closest('pre,code')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}}),nodes=[],n,total=0;while(n=tw.nextNode()){nodes.push(n);total+=n.nodeValue.split(/\s+/).length}
  if(total>200)return;var i=0;nodes.forEach(function(n){var parts=n.nodeValue.split(/(\s+)/),f=document.createDocumentFragment();parts.forEach(function(p){if(!p)return;if(/^\s+$/.test(p))f.appendChild(document.createTextNode(p));else{var s=document.createElement('span');s.className='w';s.textContent=p;s.style.animationDelay=Math.min(i++*10,500)+'ms';f.appendChild(s)}});n.parentNode.replaceChild(f,n)})}catch(e){}}
-function saveHist(){try{store.setItem('jhist',JSON.stringify(hist.slice(-40)))}catch(e){}}
+function saveHist(){try{store.setItem('jhist',JSON.stringify(hist.slice(-40)))}catch(e){}cloudSave()}
+var jcsT=0;
+function cloudSave(){clearTimeout(jcsT);jcsT=setTimeout(function(){if(!pass)return;try{google.script.run.withFailureHandler(function(){}).hist_save(pass,JSON.stringify(hist.slice(-40)))}catch(e){}},1500)}
+function cloudLoad(){if(!pass)return;try{google.script.run.withSuccessHandler(function(r){
+ if(!(r&&r.ok&&r.json))return;var h=null;try{h=JSON.parse(r.json)}catch(e){}
+ if(!h||!h.length)return;var cur='';try{cur=store.getItem('jhist')||''}catch(e){}
+ if(cur===r.json)return;
+ try{store.setItem('jhist',r.json)}catch(e){}
+ if(!hist.length)restoreHist();
+ else if(h.length>hist.length){hist=[];hello('');restoreHist()}
+}).withFailureHandler(function(){}).hist_load(pass)}catch(e){}}
 function restoreHist(){var h;try{h=JSON.parse(store.getItem('jhist')||'[]')}catch(e){h=null}if(!h||!h.length)return;hideHello();for(var i=0;i<h.length;i++){var m=h[i];if(!m||typeof m.text!=='string')continue;if(m.role==='user')add('u',esc(m.text),1);else add('b',md(m.text),1)}hist=h}
 function add(cls,html,plain){var d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;chat.appendChild(d);fillRx(d);chat.scrollTop=chat.scrollHeight;if(cls==='b'&&!plain){d.classList.add('new');reveal(d);setTimeout(function(){d.classList.remove('new')},1500)}return d}
-var CH=['Tamil la pesu','Quiz podu','News sollu','Plan my day','Story sollu','Write a short poem'];
+var CH=['Tamil la pesu','Weather','Joke','Meme','Quiz podu','News sollu','Plan my day','Story sollu'];
 function hello(msg){chat.innerHTML='<div class="hello" id="hello"><div class="hr"><i></i><i></i><div class="rx"></div></div><b>JARVIS</b>'+msg+'<div class="dev">Developed by Sanjeev Prakash</div><div class="chips">'+CH.map(function(c){return '<button type="button" class="chip">'+c+'</button>'}).join('')+'</div></div>';fillRx(chat)}
 chat.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.chip');if(c){q.value=c.textContent;document.getElementById('f').requestSubmit()}});
 function hideHello(){var h=document.getElementById('hello');if(h)h.remove()}
@@ -478,8 +488,46 @@ var __instEvt=null;(function(){var ib=null;function hideB(){if(ib)ib.style.displ
  window.addEventListener('appinstalled',function(){hideB();__instEvt=null});
 })();
 function navCmd(t){var m=/^\s*(?:open|open\s+pannu)\s+(youtube|google|gmail|maps|whatsapp|instagram)\s*$/i.exec(t);if(!m)return false;var u={youtube:'https://www.youtube.com',google:'https://www.google.com',gmail:'https://mail.google.com',maps:'https://maps.google.com',whatsapp:'https://web.whatsapp.com',instagram:'https://www.instagram.com'}[m[1].toLowerCase()];try{window.open(u,'_blank')}catch(e){}return true}
+/* v42: instant free no-key API commands */
+function funCmd(t){
+ if(/^\s*(weather|vanilai)(?:\s+(?:in\s+|la\s+)?(.+))?\s*$/i.test(t)){var mm=/^\s*(?:weather|vanilai)(?:\s+(?:in\s+|la\s+)?(.+))?\s*$/i.exec(t);weatherCmd((mm&&mm[2]||'').trim());return true}
+ if(/^\s*(joke|joke\s+sollu|jokes?)\s*$/i.test(t)){jokeCmd();return true}
+ if(/^\s*(meme|meme\s+kaatu|memes?)\s*$/i.test(t)){imgCmd('meme',0);return true}
+ if(/^\s*(dog|dog\s+photo|puppy)\s*$/i.test(t)){imgCmd('dog',0);return true}
+ if(/^\s*(cat|cat\s+photo|kitten)\s*$/i.test(t)){imgCmd('cat',0);return true}
+ return false}
+var WC={0:'clear sky',1:'mostly clear',2:'partly cloudy',3:'cloudy',45:'fog',48:'fog',51:'light drizzle',53:'drizzle',55:'heavy drizzle',56:'freezing drizzle',57:'freezing drizzle',61:'light rain',63:'rain',65:'heavy rain',66:'freezing rain',67:'freezing rain',71:'light snow',73:'snow',75:'heavy snow',77:'snow',80:'light showers',81:'showers',82:'heavy showers',85:'snow showers',86:'snow showers',95:'thunderstorm',96:'thunderstorm with hail',99:'thunderstorm with hail'};
+function weatherCmd(city){
+ var w=add('b','<em>Checking weather...</em>');
+ var g='https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name='+encodeURIComponent(city||'Kilakarai');
+ fetch(g).then(function(r){return r.json()}).then(function(gj){
+  var p=gj&&gj.results&&gj.results[0];if(!p){w.remove();add('b err',esc('City kandupidikka mudiyala, Sir.'));return}
+  return fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.latitude+'&longitude='+p.longitude+'&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto').then(function(r){return r.json()}).then(function(fj){
+   w.remove();var c=fj&&fj.current;if(!c){add('b err',esc('Weather varala, Sir.'));return}
+   var txt='Weather in '+p.name+(p.country?', '+p.country:'')+': '+Math.round(c.temperature_2m)+' C, '+(WC[c.weather_code]||'changing skies')+'. Humidity '+c.relative_humidity_2m+'%, wind '+Math.round(c.wind_speed_10m)+' km/h.';
+   hist.push({role:'model',text:txt});saveHist();add('b',esc(txt));SND.recv()})})
+ .catch(function(){w.remove();add('b err',esc('Weather connection error, Sir.'))})}
+function jokeCmd(){
+ var w=add('b','<em>Thinking of a joke...</em>');
+ fetch('https://v2.jokeapi.dev/joke/Programming,Miscellaneous?blacklistFlags=nsfw,religious,political,racist,sexist').then(function(r){return r.json()}).then(function(j){
+  w.remove();var txt=j&&(j.type==='single'?j.joke:(j.setup&&j.delivery?(j.setup+' ... '+j.delivery):null));
+  if(!txt){add('b err',esc('Joke varala, Sir.'));return}
+  hist.push({role:'model',text:txt});saveHist();add('b',esc(txt));SND.recv()})
+ .catch(function(){w.remove();add('b err',esc('Connection error, Sir.'))})}
+function imgCmd(kind,retry){
+ var w=add('b','<em>Fetching...</em>');
+ var url=kind==='meme'?'https://meme-api.com/gimme':(kind==='dog'?'https://dog.ceo/api/breeds/image/random':'https://api.thecatapi.com/v1/images/search');
+ fetch(url).then(function(r){return r.json()}).then(function(j){
+  if(kind==='meme'&&j&&j.nsfw){w.remove();if((retry||0)<2)imgCmd(kind,(retry||0)+1);else add('b err',esc('Meme load aagala, Sir. Try again.'));return}
+  w.remove();
+  var u=kind==='meme'?(j&&j.url):(kind==='dog'?(j&&j.message):(j&&j[0]&&j[0].url));
+  if(!u||!/^https:\/\//.test(u)){add('b err',esc('Load aagala, Sir.'));return}
+  var cap=kind==='meme'?String(j.title||'Meme'):(kind==='dog'?'Dog photo, Sir.':'Cat photo, Sir.');
+  hist.push({role:'model',text:'['+kind+'] '+cap});saveHist();
+  add('b',esc(cap)+'<br><img src="'+u+'" style="max-width:280px;border-radius:10px;margin-top:6px" loading="lazy">');SND.recv()})
+ .catch(function(){w.remove();add('b err',esc('Connection error, Sir.'))})}
 document.getElementById('f').onsubmit=function(e){e.preventDefault();if(busy)return;var t=q.value.trim();if(attImg){sendVision(t);return}if(!t)return;
- hideHello();add('u',esc(t));q.value='';q.style.height='auto';hist.push({role:'user',text:t});saveHist();if(navCmd(t)){hist.push({role:'model',text:'Opening, Sir.'});saveHist();SND.recv();add('b',esc('Opening, Sir.'));return}
+ hideHello();add('u',esc(t));q.value='';q.style.height='auto';hist.push({role:'user',text:t});saveHist();if(navCmd(t)){hist.push({role:'model',text:'Opening, Sir.'});saveHist();SND.recv();add('b',esc('Opening, Sir.'));return}if(funCmd(t))return
  SND.send();SND.think(true);busy=true;stopSet(true);sb.classList.add('busy');fw.classList.add('busy');energy=2;askNotif();var ty=add('b typing','<div class="rx"></div><div class="wv"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><em>ANALYZING</em>'),em=ty.querySelector('em'),k=0,tv=setInterval(function(){k=(k+1)%TW.length;em.textContent=TW[k]},1100);
  function done(){SND.think(false);clearInterval(tv);ty.remove();busy=false;stopSet(false);sb.classList.remove('busy');fw.classList.remove('busy')}
  if(LAP.on){LAP.send(hist,done,ty,em);return}google.script.run.withSuccessHandler(function(r){done();
@@ -635,7 +683,7 @@ function f(t){requestAnimationFrame(f);if(document.hidden||t-last<33)return;var 
  x.globalCompositeOperation='source-over'}
 requestAnimationFrame(f)})();
 /* boot */
-(function(){fillRx();hello('Online. Ask me anything.<br>எதுவும் கேளுங்கள்.');restoreHist();var t='JARVIS',bt=document.getElementById('bt');for(var i=0;i<t.length;i++){var s=document.createElement('span');s.textContent=t[i];s.style.animationDelay=(1.9+i*.12)+'s';bt.appendChild(s)}
+(function(){fillRx();hello('Online. Ask me anything.<br>எதுவும் கேளுங்கள்.');restoreHist();cloudLoad();var t='JARVIS',bt=document.getElementById('bt');for(var i=0;i<t.length;i++){var s=document.createElement('span');s.textContent=t[i];s.style.animationDelay=(1.9+i*.12)+'s';bt.appendChild(s)}
 var st=['BOOTING CORE','LINKING NEURAL CORE','CALIBRATING VOICE','SYNCING NEURAL NET','ALL SYSTEMS ONLINE'],bs=document.getElementById('bs'),bi=document.querySelector('#bb i'),bp=document.getElementById('bp'),T0=performance.now(),TOT=3800,si=-1;SND.init(T0);setTimeout(function(){if(!SND.muted()&&SND.state()!=='running')document.getElementById('sh').className='v'},350);
 (function f(now){var k=Math.min(1,(now-T0)/TOT),e=k*k*(3-2*k);bi.style.width=(e*100)+'%';bp.textContent=Math.round(e*100)+'%';var n=Math.min(st.length-1,Math.floor(k*st.length));if(n!==si){si=n;bs.textContent=st[n]}if(k<1)requestAnimationFrame(f);else setTimeout(afterBoot,450)})(T0);
 setTimeout(afterBoot,7000)})();
