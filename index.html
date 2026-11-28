@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v43 fix: stop button aborts the chat request itself (per-call abort registry) 2026-11-28 | v42 instant free-API commands (weather/joke/meme/dog/cat, no keys) + fun chips 2026-11-28 | v41 cloud history sync across devices (Apps Script backend, passcode-gated) 2026-11-28 | v40 installable app (service worker + Install button) + stop-reply button + background reply notifications 2026-11-28 | v39 message actions: replay-voice button on replies, retry failed sends, long-press copy 2026-11-28 | v38 photo attach + Gemini vision answers + Whisper voice fallback (backend v39: vision+stt fns, HF brain removed) 2026-11-28 | v37 chat history persists across reloads (localStorage, last 40) + more smart chips (quiz/news/story) + "open youtube" style voice/typed commands open apps locally 2026-11-28 | v36 voice input mic (Web Speech ta-IN, tap-to-talk, auto-send) + gate token persists in localStorage + 45s API timeout with retry + TTS markdown cleanup + null-text guards 2026-11-28 | v35 laptop-link (LAP button + ll_submit/ll_result polling) | v34 talking avatar: chibi-spidey + spider-ball app icons (favicon/apple-touch/manifest) photoreal human hologram, mouth crossfade driven by live audio amplitude, blink, breathing sway 2026-11-11 | v33 STARK HUD redesign | 2026-11-28 v44 +plaid/eucalyptus themes --><html lang="en"><head><script>try{var _t=localStorage.getItem("jarvis_theme");if(!/^(jarvis|aurora|frost|orchid|candy|plaid|euca)$/.test(_t||""))_t="jarvis";document.documentElement.setAttribute("data-theme",_t)}catch(e){document.documentElement.setAttribute("data-theme","jarvis")}</script><script>
+<!DOCTYPE html><!-- v43 fix: stop button aborts the chat request itself (per-call abort registry) 2026-11-28 | v42 instant free-API commands (weather/joke/meme/dog/cat, no keys) + fun chips 2026-11-28 | v41 cloud history sync across devices (Apps Script backend, passcode-gated) 2026-11-28 | v40 installable app (service worker + Install button) + stop-reply button + background reply notifications 2026-11-28 | v39 message actions: replay-voice button on replies, retry failed sends, long-press copy 2026-11-28 | v38 photo attach + Gemini vision answers + Whisper voice fallback (backend v39: vision+stt fns, HF brain removed) 2026-11-28 | v37 chat history persists across reloads (localStorage, last 40) + more smart chips (quiz/news/story) + "open youtube" style voice/typed commands open apps locally 2026-11-28 | v36 voice input mic (Web Speech ta-IN, tap-to-talk, auto-send) + gate token persists in localStorage + 45s API timeout with retry + TTS markdown cleanup + null-text guards 2026-11-28 | v35 laptop-link (LAP button + ll_submit/ll_result polling) | v34 talking avatar: chibi-spidey + spider-ball app icons (favicon/apple-touch/manifest) photoreal human hologram, mouth crossfade driven by live audio amplitude, blink, breathing sway 2026-11-11 | v33 STARK HUD redesign | 2026-11-28 v44 +plaid/eucalyptus themes | v45 Hey JARVIS wake word + auto-listen-on-open --><html lang="en"><head><script>try{var _t=localStorage.getItem("jarvis_theme");if(!/^(jarvis|aurora|frost|orchid|candy|plaid|euca)$/.test(_t||""))_t="jarvis";document.documentElement.setAttribute("data-theme",_t)}catch(e){document.documentElement.setAttribute("data-theme","jarvis")}</script><script>
 (function(){var API="https://script.google.com/macros/s/AKfycbxt0WzAqyHe7Cy0mjeUHwwz73qVzW_zjBJOSBSuqLbyhqkDc3rFM1_6SsICcvBIHRFG/exec";
 function mk(s,f){return new Proxy({},{get:function(t,n){
 if(n==='withSuccessHandler')return function(h){return mk(h,f)};
@@ -275,6 +275,13 @@ html[data-theme=candy]{--bg:#fff0f4;--panel:#fff;--line:rgba(255,92,138,.25);--b
 html[data-theme=candy]{font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif}
 html[data-theme=candy] form .send{border-radius:50%}html[data-theme=candy] textarea,html[data-theme=candy] .fw{border-radius:26px}html[data-theme=candy] .chip,html[data-theme=candy] .ghost{
 border-radius:999px}
+
+/* v45 wake-word pill */
+#wakepill{position:fixed;right:10px;top:64px;z-index:5;display:none;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:var(--hbg,rgba(10,17,28,.85));border:1px solid var(--line);color:var(--txt);font-size:11.5px;letter-spacing:.03em;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);user-select:none;-webkit-user-select:none}
+#wakepill.on{display:flex}
+#wakepill i{width:8px;height:8px;border-radius:50%;background:var(--blue);animation:wpulse 1.6s ease-in-out infinite}
+#wakepill.off i{background:var(--mut);animation:none}
+@keyframes wpulse{0%,100%{opacity:.35;transform:scale(.75)}50%{opacity:1;transform:scale(1.15)}}
 
 /* PLAID - maroon check theme (from his fabric pic) */
 html[data-theme=plaid]{--bg:#2e080c;--panel:#2a0d11;--line:rgba(255,190,170,.22);--blue:#ffab8f;--blue2:#e2714f;--txt:#fdf0e6;--mut:#caa08d;--ec:#ffab8f;--h1:#fff5ec;--glow:rgba(255,140,100,.35);--rxf:hue-rotate(150deg) brightness(.8) saturate(1.2);--bgimg:repeating-linear-gradient(0deg,rgba(118,14,22,.95) 0 7px,rgba(118,14,22,0) 7px 92px),repeating-linear-gradient(90deg,rgba(118,14,22,.95) 0 7px,rgba(118,14,22,0) 7px 92px),repeating-linear-gradient(0deg,rgba(118,14,22,.72) 0 40px,rgba(118,14,22,0) 40px 92px),repeating-linear-gradient(90deg,rgba(118,14,22,.72) 0 40px,rgba(118,14,22,0) 40px 92px),linear-gradient(0deg,#e4d6c0,#e4d6c0);--bootbg:linear-gradient(180deg,#4a0d13,#2e080c);--gatebg:radial-gradient(120% 100% at 50% 0%,#4a0d13,#2a080d);--hbg:rgba(42,10,14,.8);--hshadow:0 4px 18px rgba(40,5,10,.35);--ghostbg:rgba(60,16,20,.75);--ghostcol:#ffd9c8;--ubg:#5c1a1e;--ucol:#fff1e6;--uborder:rgba(255,170,140,.3);--ushadow:0 6px 18px rgba(40,5,10,.4);--rad:16px;--bbg:rgba(43,11,15,.92);--bcol:#fdf0e6;--bborder:rgba(255,170,140,.22);--bshadow:0 4px 14px rgba(40,5,10,.35);--link:#ffc7a8;--codebg:#20090c;--codecol:#ffab8f;--hellog:linear-gradient(100deg,#ffab8f,#fff5ec 50%,#ffab8f);--chipbg:rgba(43,11,15,.88);--chipcol:#ffd9c8;--chipshadow:0 3px 10px rgba(40,5,10,.3);--fbg:linear-gradient(0deg,rgba(60,12,16,.96),rgba(60,12,16,0));--inbg:#20090c;--sendbg:linear-gradient(135deg,#ffab8f,#d95b3a);--sendcol:#2e080c;--sheetbg:#3a0e13;--sheettxt:#fdf0e6;--sheetcard:#4a1218}
@@ -706,4 +713,49 @@ tick();setInterval(tick,1000);
 try{if(navigator.getBattery){navigator.getBattery().then(function(b){function up(){var el=$('hbat');if(el)el.textContent=Math.round(b.level*100)+'%'}up();if(b.addEventListener)b.addEventListener('levelchange',up)})}}catch(e){}})();
 </script>
 <div class="leaf"></div>
+<div id="wakepill"><i></i><span></span></div>
+<script>
+/* v45 - Hey JARVIS wake word + auto-listen on open */
+(function(){
+var pill=document.getElementById('wakepill');if(!pill)return;var ptx=pill.querySelector('span');
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var want=true,run=false,rec=null,retry=0,gave=0;
+try{want=(localStorage.getItem('jarvis_wake')||'1')==='1'}catch(e){}
+function micActive(){var m=document.getElementById('micb');return !!(m&&m.classList.contains('lis'))}
+function idle(){return window.authed&&!busy&&!micActive()&&!document.hidden}
+function place(){try{var h=document.querySelector('header');if(h)pill.style.top=(h.offsetHeight+6)+'px'}catch(e){}}
+function show(mode){place();if(!mode){pill.className='';return}
+ pill.className='on'+(mode==='off'?' off':'');
+ ptx.textContent=mode==='off'?"Hey JARVIS: off (tap to on)":"Listening for 'Hey JARVIS' (tap to off)"}
+function stopRec(){if(rec){try{rec.onresult=null;rec.onend=null;rec.onerror=null;rec.stop()}catch(e){}}rec=null;run=false}
+function startWake(){if(!SR||!want||run||!idle())return;
+ try{rec=new SR()}catch(e){return}
+ rec.lang='en-IN';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+ var heard='';
+ rec.onresult=function(ev){var tx='';for(var i=ev.resultIndex;i<ev.results.length;i++){try{tx+=ev.results[i][0].transcript+' '}catch(e){}}
+  heard=(heard+' '+tx).slice(-160);
+  if(/(hey|hai|hay|ok|oye|ayo)?\s*(j\s*a\s*r\s*v\s*i\s*s|jarvis|jarves|jarvice|jervis|charvis)\b/i.test(heard)){heard='';wakeHit()}};
+ rec.onerror=function(ev2){run=false;try{rec.stop()}catch(e){}rec=null;
+  if(ev2&&ev2.error==='not-allowed'){want=false;try{localStorage.setItem('jarvis_wake','0')}catch(e){}
+   if(!gave){gave=1;add('b',esc("Hey JARVIS mode ku mic permission venam, Sir. Screen la oru thadava tap pannunga - apparam automatic ah ON aagum."))}
+   document.addEventListener('pointerdown',function once(){document.removeEventListener('pointerdown',once);want=true;try{localStorage.setItem('jarvis_wake','1')}catch(e){}tick()});
+   show('off');return}
+  retry=Math.min(retry+1,5);setTimeout(tick,1000*retry)};
+ rec.onend=function(){run=false;rec=null;retry=0;if(want)setTimeout(tick,350)};
+ try{rec.start();run=true;show('listen')}catch(e){run=false;rec=null}}
+function wakeHit(){stopRec();show('listen');ptx.textContent='Yes, Sir...';
+ try{SND.unlock();SND.granted()}catch(e){}
+ setTimeout(function(){var mb=document.getElementById('micb');if(mb)mb.click()},450)}
+function tick(){if(want&&idle()&&!run)startWake();
+ else if(run&&!idle())stopRec();
+ if(!run){if(!window.authed||busy||micActive())show(null);else show(want?'listen':'off')}}
+var mb=document.getElementById('micb');
+if(mb&&mb.onclick){var oldC=mb.onclick;mb.onclick=function(ev){var was=run;if(was)stopRec();var self=this;setTimeout(function(){if(oldC)oldC.call(self,ev)},was?300:0)}}
+document.addEventListener('visibilitychange',function(){if(document.hidden)stopRec();else setTimeout(tick,400)});
+pill.onclick=function(){want=!want;try{localStorage.setItem('jarvis_wake',want?'1':'0')}catch(e){}
+ if(!want){stopRec();show('off')}else tick()};
+setInterval(tick,900);
+if(!SR)pill.style.display='none';
+})();
+</script>
 </body></html>
