@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v38 photo attach + Gemini vision answers + Whisper voice fallback (backend v39: vision+stt fns, HF brain removed) 2026-11-28 | v37 chat history persists across reloads (localStorage, last 40) + more smart chips (quiz/news/story) + "open youtube" style voice/typed commands open apps locally 2026-11-28 | v36 voice input mic (Web Speech ta-IN, tap-to-talk, auto-send) + gate token persists in localStorage + 45s API timeout with retry + TTS markdown cleanup + null-text guards 2026-11-28 | v35 laptop-link (LAP button + ll_submit/ll_result polling) | v34 talking avatar: chibi-spidey + spider-ball app icons (favicon/apple-touch/manifest) photoreal human hologram, mouth crossfade driven by live audio amplitude, blink, breathing sway 2026-11-11 | v33 STARK HUD redesign --><html lang="en"><head><script>try{var _t=localStorage.getItem("jarvis_theme");if(!/^(jarvis|aurora|frost|orchid|candy)$/.test(_t||""))_t="jarvis";document.documentElement.setAttribute("data-theme",_t)}catch(e){document.documentElement.setAttribute("data-theme","jarvis")}</script><script>
+<!DOCTYPE html><!-- v39 message actions: replay-voice button on replies, retry failed sends, long-press copy 2026-11-28 | v38 photo attach + Gemini vision answers + Whisper voice fallback (backend v39: vision+stt fns, HF brain removed) 2026-11-28 | v37 chat history persists across reloads (localStorage, last 40) + more smart chips (quiz/news/story) + "open youtube" style voice/typed commands open apps locally 2026-11-28 | v36 voice input mic (Web Speech ta-IN, tap-to-talk, auto-send) + gate token persists in localStorage + 45s API timeout with retry + TTS markdown cleanup + null-text guards 2026-11-28 | v35 laptop-link (LAP button + ll_submit/ll_result polling) | v34 talking avatar: chibi-spidey + spider-ball app icons (favicon/apple-touch/manifest) photoreal human hologram, mouth crossfade driven by live audio amplitude, blink, breathing sway 2026-11-11 | v33 STARK HUD redesign --><html lang="en"><head><script>try{var _t=localStorage.getItem("jarvis_theme");if(!/^(jarvis|aurora|frost|orchid|candy)$/.test(_t||""))_t="jarvis";document.documentElement.setAttribute("data-theme",_t)}catch(e){document.documentElement.setAttribute("data-theme","jarvis")}</script><script>
 (function(){var API="https://script.google.com/macros/s/AKfycbxt0WzAqyHe7Cy0mjeUHwwz73qVzW_zjBJOSBSuqLbyhqkDc3rFM1_6SsICcvBIHRFG/exec";
 function mk(s,f){return new Proxy({},{get:function(t,n){
 if(n==='withSuccessHandler')return function(h){return mk(h,f)};
@@ -529,6 +529,37 @@ window.whisperTap=function(micB){
   window.__wrec=mr;mr.start();micB.classList.add('lis');micB.innerHTML='&#9632;';
  }).catch(function(){add('b err',esc('Mic permission denied, Sir. Browser settings la microphone allow pannunga.'))});
 };
+/* v39: message actions - replay voice button, retry failed sends, long-press/right-click copy */
+(function(){
+ var chat2=document.getElementById('chat');if(!chat2)return;
+ function toast(t){var d=document.getElementById('jtoast');if(!d){d=document.createElement('div');d.id='jtoast';d.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#0c111a;border:1px solid #1a2433;color:#4cc9f0;padding:8px 16px;border-radius:20px;font-size:13px;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none';document.body.appendChild(d)}d.textContent=t;d.style.opacity='1';clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity='0'},1600)}
+ function bSpeak2(t){if(!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);u.lang=/[\u0b80-\u0bff]/.test(t)?'ta-IN':'en-IN';speechSynthesis.speak(u)}catch(e){}}
+ function replaySpeak(t){t=(typeof ttsClean==='function')?ttsClean(t):t;if(!t)return;try{SND.unlock()}catch(e){}
+  google.script.run.withSuccessHandler(function(r){if(r&&r.ok&&r.audio){var a=new Audio('data:audio/mpeg;base64,'+r.audio);try{avAttach(a)}catch(e){}a.play().catch(function(){bSpeak2(t)})}else bSpeak2(t)}).withFailureHandler(function(){bSpeak2(t)}).tts(pass,t)}
+ function bubbleText(b){var c=b.cloneNode(true);var w=c.querySelector('.jact');if(w)w.remove();return c.innerText.trim()}
+ function decorate(){var bs=chat2.querySelectorAll('.m.b:not(.typing)');
+  bs.forEach(function(b){if(b.querySelector('.jact'))return;
+   var wrap=document.createElement('span');wrap.className='jact';wrap.style.cssText='float:right;margin:-4px -6px 4px 10px;display:inline-flex;gap:6px';
+   if(b.classList.contains('err')){var rb=document.createElement('button');rb.className='jretry';rb.type='button';rb.textContent='\u21bb Retry';rb.style.cssText='background:none;border:1px solid #6b2430;color:#ffb3bd;border-radius:8px;padding:2px 8px;font-size:11px;cursor:pointer';wrap.appendChild(rb)}
+   else{var sb2=document.createElement('button');sb2.className='jspeak';sb2.type='button';sb2.textContent='\uD83D\uDD0A';sb2.title='Listen';sb2.style.cssText='background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:2px 7px;font-size:11px;cursor:pointer';wrap.appendChild(sb2)}
+   b.insertBefore(wrap,b.firstChild)})}
+ var mo=new MutationObserver(function(){decorate()});mo.observe(chat2,{childList:true});decorate();
+ chat2.addEventListener('click',function(e){
+  var sp=e.target.closest('.jspeak');
+  if(sp){var b=sp.closest('.m.b');if(b)replaySpeak(bubbleText(b));return}
+  var rt=e.target.closest('.jretry');
+  if(rt){var lastU='';for(var i=hist.length-1;i>=0;i--){if(hist[i].role==='user'){lastU=hist[i].text;break}}
+   var eb=rt.closest('.m.b');if(eb)eb.remove();
+   if(lastU&&!busy){q.value=lastU.replace(/^\[Photo attached\] /,'');q.dispatchEvent(new Event('input'));document.getElementById('f').requestSubmit()}return}
+ });
+ function copyB(b){var t=bubbleText(b);if(!t)return;
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('Copied, Sir')},function(){toast('Copy aagala, Sir')})}else toast('Copy not supported, Sir')}
+ var lpT=null;
+ chat2.addEventListener('touchstart',function(e){var b=e.target.closest('.m');if(lpT)clearTimeout(lpT);if(b)lpT=setTimeout(function(){copyB(b)},550)},{passive:true});
+ chat2.addEventListener('touchend',function(){if(lpT){clearTimeout(lpT);lpT=null}});
+ chat2.addEventListener('touchmove',function(){if(lpT){clearTimeout(lpT);lpT=null}});
+ chat2.addEventListener('contextmenu',function(e){var b=e.target.closest('.m');if(b){e.preventDefault();copyB(b)}});
+})();
 /* voice input (speech-to-text) */
 (function(){var micB=document.getElementById('micb');if(!micB)return;
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
